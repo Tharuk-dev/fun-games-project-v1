@@ -35,6 +35,8 @@
     header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
     .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--ink); background: var(--lime); box-shadow: 2px 2px 0 var(--ink); font-size: 19px; }
+    .runner-link { padding: 8px 10px; border: 1px solid var(--ink); background: var(--lime); color: var(--ink); font-weight: 700; text-decoration: none; text-transform: uppercase; }
+    .runner-link:hover { transform: translateY(-1px); }
     .edition, .eyebrow, .mono { font-family: "DM Mono", monospace; text-transform: uppercase; letter-spacing: 0; }
     .edition { color: var(--muted); font-size: 11px; }
     main { padding: 48px 0 64px; }
@@ -111,7 +113,7 @@
   <div class="shell">
     <header>
       <div class="brand"><span class="brand-mark" aria-hidden="true">▶</span><span>PLAYROOM</span></div>
-      <span class="edition">A tiny browser arcade / vol. 01</span>
+      <a class="edition runner-link" href="./neon-runner.html">Play Neon Run</a>
     </header>
     <main>
       <section class="intro" aria-labelledby="page-title">
