@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3ee">
+  <title>Playroom | Tiny Browser Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192523;
+      --muted: #63716c;
+      --paper: #eef3ee;
+      --white: #fbfdf9;
+      --line: #c7d1c9;
+      --lime: #c8f36a;
+      --coral: #ff765c;
+      --blue: #4676e8;
+      --shadow: 5px 5px 0 var(--ink);
+      font-family: "Space Grotesk", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: linear-gradient(rgba(25, 37, 35, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(25, 37, 35, .035) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    button { color: inherit; font: inherit; }
+    .shell { width: min(100% - 40px, 1040px); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--ink); background: var(--lime); box-shadow: 2px 2px 0 var(--ink); font-size: 19px; }
+    .edition, .eyebrow, .mono { font-family: "DM Mono", monospace; text-transform: uppercase; letter-spacing: 0; }
+    .edition { color: var(--muted); font-size: 11px; }
+    main { padding: 48px 0 64px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .eyebrow { color: #466d2b; font-size: 11px; font-weight: 500; }
+    h1 { max-width: 600px; margin: 9px 0 0; font-size: clamp(34px, 5vw, 54px); line-height: 1.02; letter-spacing: 0; }
+    .intro-note { max-width: 230px; margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .tabs { display: flex; gap: 9px; overflow-x: auto; padding: 4px 4px 8px; margin: 0 -4px 18px; }
+    .tab { display: flex; flex: 1 0 170px; align-items: center; gap: 11px; min-height: 58px; padding: 9px 13px; border: 1px solid var(--line); background: var(--white); cursor: pointer; text-align: left; transition: transform .15s ease, background .15s ease, box-shadow .15s ease; }
+    .tab:hover { transform: translateY(-2px); }
+    .tab[aria-selected="true"] { border: 2px solid var(--ink); background: var(--lime); box-shadow: 3px 3px 0 var(--ink); }
+    .tab-icon { font-size: 22px; }
+    .tab-title { display: block; font-weight: 700; font-size: 14px; }
+    .tab-subtitle { display: block; margin-top: 2px; color: #52605a; font: 10px "DM Mono", monospace; text-transform: uppercase; }
+    .game-panel { display: grid; grid-template-columns: minmax(0, 1fr) 245px; min-height: 410px; border: 2px solid var(--ink); background: var(--white); box-shadow: var(--shadow); animation: appear .25s ease both; }
+    @keyframes appear { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .game-main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; }
+    .game-heading { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .game-heading h2 { margin: 0; font-size: 21px; }
+    .game-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .score { padding: 7px 10px; border: 1px solid var(--line); background: var(--paper); font: 11px "DM Mono", monospace; white-space: nowrap; }
+    .game-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 26px 22px; border-left: 1px solid var(--line); background: #f3f7f1; }
+    .aside-label { margin: 0 0 8px; color: var(--muted); font: 10px "DM Mono", monospace; text-transform: uppercase; }
+    .aside-copy { margin: 0; font-size: 14px; line-height: 1.55; }
+    .aside-bottom { padding-top: 18px; border-top: 1px solid var(--line); }
+    .reset, .action { min-height: 42px; padding: 0 15px; border: 2px solid var(--ink); background: var(--lime); box-shadow: 3px 3px 0 var(--ink); font-weight: 700; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+    .reset:hover, .action:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
+    .reset:active, .action:active { transform: translate(3px, 3px); box-shadow: none; }
+    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .board { display: grid; grid-template-columns: repeat(3, 76px); gap: 8px; }
+    .cell { width: 76px; aspect-ratio: 1; border: 2px solid var(--ink); background: #f0f4ee; font-size: 39px; font-weight: 700; cursor: pointer; }
+    .cell:hover:empty { background: var(--lime); }
+    .cell.x { color: var(--blue); }
+    .cell.o { color: var(--coral); }
+    .status { min-height: 24px; margin: 18px 0 0; font-weight: 600; }
+    .memory-board { display: grid; grid-template-columns: repeat(4, 66px); gap: 8px; }
+    .memory-card { display: grid; place-items: center; width: 66px; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--blue); color: white; font-size: 29px; cursor: pointer; transition: transform .16s ease, background .16s ease; }
+    .memory-card:hover { transform: translateY(-2px); }
+    .memory-card.is-open, .memory-card.is-matched { background: var(--lime); color: var(--ink); }
+    .memory-card.is-matched { border-style: dashed; cursor: default; }
+    .reaction-stage { display: grid; place-items: center; width: min(100%, 390px); min-height: 214px; padding: 24px; border: 2px dashed var(--line); background: #f4f7f2; text-align: center; }
+    .reaction-stage p { margin: 0 0 16px; font-weight: 600; }
+    .reaction-button { min-width: 180px; min-height: 64px; padding: 10px 20px; border: 2px solid var(--ink); background: var(--coral); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); font-size: 16px; font-weight: 700; cursor: pointer; }
+    .reaction-button.waiting { background: #f5d967; }
+    .reaction-button.go { background: #84e29a; }
+    .reaction-time { min-height: 23px; margin: 17px 0 0; color: var(--muted); font: 12px "DM Mono", monospace; }
+    [hidden] { display: none !important; }
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 28px, 560px); }
+      main { padding-top: 34px; }
+      .intro { display: block; }
+      h1 { font-size: 40px; }
+      .intro-note { margin-top: 12px; }
+      .game-panel { grid-template-columns: 1fr; }
+      .game-main { min-height: 365px; padding: 24px 16px; }
+      .game-aside { min-height: 130px; flex-direction: row; gap: 20px; border-top: 1px solid var(--line); border-left: 0; }
+      .aside-bottom { align-self: end; padding: 0; border: 0; }
+      .score { font-size: 10px; }
+    }
+    @media (max-width: 390px) {
+      .shell { width: calc(100% - 22px); }
+      .edition { font-size: 9px; }
+      .memory-board { grid-template-columns: repeat(4, 58px); gap: 6px; }
+      .memory-card { width: 58px; }
+      .board { grid-template-columns: repeat(3, 68px); gap: 6px; }
+      .cell { width: 68px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">▶</span><span>PLAYROOM</span></div>
+      <span class="edition">A tiny browser arcade / vol. 01</span>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div><div class="eyebrow">Choose your little challenge</div><h1 id="page-title">Three tiny games.<br>Zero waiting.</h1></div>
+        <p class="intro-note">A quick round, a rematch, or just one more try. Your call.</p>
+      </section>
+      <nav class="tabs" aria-label="Choose a game" role="tablist">
+        <button class="tab" id="tab-tic" role="tab" aria-selected="true" aria-controls="game-tic" data-game="tic"><span class="tab-icon" aria-hidden="true">✕</span><span><span class="tab-title">Tic-Tac-Toe</span><span class="tab-subtitle">Two players</span></span></button>
+        <button class="tab" id="tab-memory" role="tab" aria-selected="false" aria-controls="game-memory" data-game="memory"><span class="tab-icon" aria-hidden="true">🃏</span><span><span class="tab-title">Pair Up</span><span class="tab-subtitle">Memory match</span></span></button>
+        <button class="tab" id="tab-reaction" role="tab" aria-selected="false" aria-controls="game-reaction" data-game="reaction"><span class="tab-icon" aria-hidden="true">⚡</span><span><span class="tab-title">Quick Hands</span><span class="tab-subtitle">Reaction test</span></span></button>
+      </nav>
+      <section class="game-panel" id="game-tic" role="tabpanel" aria-labelledby="tab-tic">
+        <div class="game-main">
+          <div class="game-heading"><div><h2>Tic-Tac-Toe</h2><p>Get three in a row to take the round.</p></div><span class="score" id="tic-score">X 0 — 0 O</span></div>
+          <div class="board" id="tic-board" role="grid" aria-label="Tic-Tac-Toe board"></div>
+          <p class="status" id="tic-status" aria-live="polite">X goes first.</p>
+        </div>
+        <aside class="game-aside"><div><p class="aside-label">The rules</p><p class="aside-copy">Take turns placing X and O. First to line up three wins. A full board means a draw.</p></div><div class="aside-bottom"><button class="reset" id="tic-reset">New round</button></div></aside>
+      </section>
+      <section class="game-panel" id="game-memory" role="tabpanel" aria-labelledby="tab-memory" hidden>
+        <div class="game-main">
+          <div class="game-heading"><div><h2>Pair Up</h2><p>Find all six matching pairs.</p></div><span class="score" id="memory-score">0 moves</span></div>
+          <div class="memory-board" id="memory-board" aria-label="Memory cards"></div>
+          <p class="status" id="memory-status" aria-live="polite">Flip any two cards to begin.</p>
+        </div>
+        <aside class="game-aside"><div><p class="aside-label">The rules</p><p class="aside-copy">Turn over two cards at a time. Keep the matching pairs and remember where the others were hiding.</p></div><div class="aside-bottom"><button class="reset" id="memory-reset">Shuffle cards</button></div></aside>
+      </section>
+      <section class="game-panel" id="game-reaction" role="tabpanel" aria-labelledby="tab-reaction" hidden>
+        <div class="game-main">
+          <div class="game-heading"><div><h2>Quick Hands</h2><p>Wait for green, then tap fast.</p></div><span class="score">REFLEX CHECK</span></div>
+          <div class="reaction-stage"><div><p id="reaction-prompt">Ready to test your reflexes?</p><button class="reaction-button" id="reaction-button">Start round</button><p class="reaction-time" id="reaction-time" aria-live="polite">Your best time will show here.</p></div></div>
+        </div>
+        <aside class="game-aside"><div><p class="aside-label">The rules</p><p class="aside-copy">Press start and wait for the button to turn green. Click too early and you’ll have to try again.</p></div><div class="aside-bottom"><span class="mono" style="font-size: 11px; color: var(--muted)">No false starts.</span></div></aside>
+      </section>
+    </main>
+  </div>
+  <script>
+    const tabs = [...document.querySelectorAll('.tab')];
+    const panels = [...document.querySelectorAll('.game-panel')];
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+      panels.forEach((panel) => { panel.hidden = panel.id !== `game-${tab.dataset.game}`; });
+    }));
+
+    const ticBoard = document.querySelector('#tic-board');
+    const ticStatus = document.querySelector('#tic-status');
+    const ticScore = document.querySelector('#tic-score');
+    const wins = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+    let ticCells = Array(9).fill('');
+    let turn = 'X';
+    let ticActive = true;
+    let xWins = 0;
+    let oWins = 0;
+    function drawTicBoard() {
+      ticBoard.innerHTML = ticCells.map((value, index) => `<button class="cell ${value.toLowerCase()}" role="gridcell" aria-label="${value ? `${value} at position ${index + 1}` : `Empty position ${index + 1}`}" data-cell="${index}">${value}</button>`).join('');
+      ticBoard.querySelectorAll('[data-cell]').forEach((cell) => cell.addEventListener('click', () => playTic(Number(cell.dataset.cell))));
+    }
+    function playTic(index) {
+      if (!ticActive || ticCells[index]) return;
+      ticCells[index] = turn;
+      const winningLine = wins.find((line) => line.every((spot) => ticCells[spot] === turn));
+      if (winningLine) {
+        ticActive = false;
+        if (turn === 'X') xWins += 1; else oWins += 1;
+        ticStatus.textContent = `${turn} wins this round!`;
+        ticScore.textContent = `X ${xWins} — ${oWins} O`;
+      } else if (ticCells.every(Boolean)) {
+        ticActive = false;
+        ticStatus.textContent = 'A draw. Nice match!';
+      } else {
+        turn = turn === 'X' ? 'O' : 'X';
+        ticStatus.textContent = `${turn}'s turn.`;
+      }
+      drawTicBoard();
+    }
+    function resetTic() {
+      ticCells = Array(9).fill('');
+      turn = 'X';
+      ticActive = true;
+      ticStatus.textContent = 'X goes first.';
+      drawTicBoard();
+    }
+    document.querySelector('#tic-reset').addEventListener('click', resetTic);
+    drawTicBoard();
+
+    const symbols = ['🍋', '🍒', '🍉', '🍇', '🍊', '🥝'];
+    const memoryBoard = document.querySelector('#memory-board');
+    const memoryScore = document.querySelector('#memory-score');
+    const memoryStatus = document.querySelector('#memory-status');
+    let deck = [];
+    let opened = [];
+    let matched = new Set();
+    let moves = 0;
+    let locked = false;
+    function shuffleCards() {
+      deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+      opened = [];
+      matched = new Set();
+      moves = 0;
+      locked = false;
+      memoryScore.textContent = '0 moves';
+      memoryStatus.textContent = 'Flip any two cards to begin.';
+      drawMemory();
+    }
+    function drawMemory() {
+      memoryBoard.innerHTML = deck.map((symbol, index) => {
+        const visible = opened.includes(index) || matched.has(index);
+        return `<button class="memory-card ${opened.includes(index) ? 'is-open' : ''} ${matched.has(index) ? 'is-matched' : ''}" aria-label="${visible ? `Card ${index + 1}: ${symbol}` : `Hidden card ${index + 1}`}" aria-pressed="${visible}" data-card="${index}">${visible ? symbol : '?'}</button>`;
+      }).join('');
+      memoryBoard.querySelectorAll('[data-card]').forEach((card) => card.addEventListener('click', () => flipCard(Number(card.dataset.card))));
+    }
+    function flipCard(index) {
+      if (locked || opened.includes(index) || matched.has(index)) return;
+      opened.push(index);
+      drawMemory();
+      if (opened.length < 2) return;
+      moves += 1;
+      memoryScore.textContent = `${moves} ${moves === 1 ? 'move' : 'moves'}`;
+      const [first, second] = opened;
+      if (deck[first] === deck[second]) {
+        matched.add(first);
+        matched.add(second);
+        opened = [];
+        if (matched.size === deck.length) memoryStatus.textContent = `All pairs found in ${moves} moves!`;
+        else memoryStatus.textContent = 'A match! Find another pair.';
+        drawMemory();
+      } else {
+        locked = true;
+        memoryStatus.textContent = 'Not a pair. Try to remember them.';
+        window.setTimeout(() => { opened = []; locked = false; drawMemory(); }, 750);
+      }
+    }
+    document.querySelector('#memory-reset').addEventListener('click', shuffleCards);
+    shuffleCards();
+
+    const reactionButton = document.querySelector('#reaction-button');
+    const reactionPrompt = document.querySelector('#reaction-prompt');
+    const reactionTime = document.querySelector('#reaction-time');
+    let reactionState = 'ready';
+    let reactionTimer;
+    let goTime = 0;
+    let bestTime = Infinity;
+    reactionButton.addEventListener('click', () => {
+      if (reactionState === 'ready' || reactionState === 'done') {
+        reactionState = 'waiting';
+        reactionButton.className = 'reaction-button waiting';
+        reactionButton.textContent = 'Wait for green...';
+        reactionPrompt.textContent = 'Hold on. Stay ready.';
+        reactionTime.textContent = '';
+        reactionTimer = window.setTimeout(() => {
+          reactionState = 'go';
+          goTime = performance.now();
+          reactionButton.className = 'reaction-button go';
+          reactionButton.textContent = 'TAP NOW!';
+          reactionPrompt.textContent = 'Now, now, now!';
+        }, 1400 + Math.random() * 2200);
+      } else if (reactionState === 'waiting') {
+        window.clearTimeout(reactionTimer);
+        reactionState = 'ready';
+        reactionButton.className = 'reaction-button';
+        reactionButton.textContent = 'Try again';
+        reactionPrompt.textContent = 'Too soon! Wait for green.';
+        reactionTime.textContent = '';
+      } else if (reactionState === 'go') {
+        const elapsed = Math.round(performance.now() - goTime);
+        bestTime = Math.min(bestTime, elapsed);
+        reactionState = 'done';
+        reactionButton.className = 'reaction-button';
+        reactionButton.textContent = 'Play again';
+        reactionPrompt.textContent = `${elapsed} ms. ${elapsed < 250 ? 'Lightning fast!' : elapsed < 400 ? 'Nice reflexes!' : 'Can you beat that?'}`;
+        reactionTime.textContent = `Best: ${bestTime} ms`;
+      }
+    });
+  </script>
+</body>
+</html>
